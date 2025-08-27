@@ -21,7 +21,8 @@
     "test:oracle-connection": "node scripts/test-oracle-connection.js",
     "setup:oracle-schema": "node scripts/setup-oracle-schema.js",
     "check:oracle-schema": "node scripts/check-oracle-schema.js",
-    "migrate:mock-to-oracle": "node scripts/migrate-mock-to-oracle.js"
+    "migrate:mock-to-oracle": "node scripts/migrate-mock-to-oracle.js",
+    "test:green-services": "node scripts/test-green-services.js"
   },
   "dependencies": {
     "axios": "^1.6.0",

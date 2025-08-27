@@ -12,7 +12,13 @@ class MockStorage {
     this.data = {
       users: [],
       sessions: [],
-      groups: []
+      groups: [],
+      projects: [],
+      knowledgeBases: [],
+      instructions: [],
+      chats: [],
+      files: [],
+      histories: []
     };
     this.ensureDataFile();
     this.loadData();
@@ -34,7 +40,7 @@ class MockStorage {
       if (fs.existsSync(this.dataPath)) {
         const fileContent = fs.readFileSync(this.dataPath, 'utf8');
         this.data = JSON.parse(fileContent);
-        console.log(`📊 Loaded data: ${this.data.users.length} users, ${this.data.sessions.length} sessions, ${this.data.groups.length} groups`);
+        console.log(`📊 Loaded data: ${this.data.users.length} users, ${this.data.sessions.length} sessions, ${this.data.groups.length} groups, ${this.data.projects.length} projects, ${this.data.knowledgeBases.length} KBs, ${this.data.instructions.length} instructions, ${this.data.chats.length} chats, ${this.data.files.length} files, ${this.data.histories.length} histories`);
       }
     } catch (error) {
       console.error('Error loading data:', error);
@@ -129,10 +135,83 @@ class MockStorage {
     this.data = {
       users: [],
       sessions: [],
-      groups: []
+      groups: [],
+      projects: [],
+      knowledgeBases: [],
+      instructions: [],
+      chats: [],
+      files: [],
+      histories: []
     };
     this.saveData();
     console.log('✅ Mock storage reset');
+  }
+
+  // Green Services data methods
+  getProjects() {
+    this.loadData();
+    return this.data.projects;
+  }
+
+  saveProjects(projects) {
+    this.loadData();
+    this.data.projects = projects;
+    this.saveData();
+  }
+
+  getKnowledgeBases() {
+    this.loadData();
+    return this.data.knowledgeBases;
+  }
+
+  saveKnowledgeBases(knowledgeBases) {
+    this.loadData();
+    this.data.knowledgeBases = knowledgeBases;
+    this.saveData();
+  }
+
+  getInstructions() {
+    this.loadData();
+    return this.data.instructions;
+  }
+
+  saveInstructions(instructions) {
+    this.loadData();
+    this.data.instructions = instructions;
+    this.saveData();
+  }
+
+  getChats() {
+    this.loadData();
+    return this.data.chats;
+  }
+
+  saveChats(chats) {
+    this.loadData();
+    this.data.chats = chats;
+    this.saveData();
+  }
+
+  getFiles() {
+    this.loadData();
+    return this.data.files;
+  }
+
+  saveFiles(files) {
+    this.loadData();
+    this.data.files = files;
+    this.saveData();
+  }
+
+  getHistories() {
+    this.loadData();
+    return this.data.histories;
+  }
+
+  saveHistories(histories) {
+    this.loadData();
+    this.data.histories = histories;
+    this.saveData();
   }
 
   getStats() {
@@ -140,7 +219,13 @@ class MockStorage {
     return {
       users: this.data.users.length,
       sessions: this.data.sessions.length,
-      groups: this.data.groups.length
+      groups: this.data.groups.length,
+      projects: this.data.projects.length,
+      knowledgeBases: this.data.knowledgeBases.length,
+      instructions: this.data.instructions.length,
+      chats: this.data.chats.length,
+      files: this.data.files.length,
+      histories: this.data.histories.length
     };
   }
 }
