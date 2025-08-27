@@ -67,12 +67,40 @@ class SystemIdGenerator {
   }
 
   /**
+   * Generate Chat ID (generic method that determines type)
+   * Example: cha-766081/DGP-1/AY (group) or cha-518091/PRJ-936921/DGP-1/AY (project)
+   */
+  generateChatId(chatType, identifier, userInitials) {
+    if (chatType === 'group') {
+      return this.generateGroupChatId(identifier, userInitials);
+    } else if (chatType === 'project') {
+      return this.generateProjectChatId(identifier, userInitials);
+    }
+    throw new Error('Invalid chat type. Must be "group" or "project"');
+  }
+
+  /**
    * Generate Knowledge Base ID: kwb-{6digits}/PRJ-{projectSerial}/DGP-{groupNum}/{user}
    * Example: kwb-360199/PRJ-939771/DGP-3/AY
    */
   generateKnowledgeBaseId(projectSerial, groupNumber, userInitials) {
     const serial = this.getNextSerial('kb');
     return `kwb-${serial}/PRJ-${projectSerial}/DGP-${groupNumber}/${userInitials}`;
+  }
+
+  /**
+   * Generate KB ID (alias for generateKnowledgeBaseId)
+   */
+  generateKBId(projectSerial, userInitials) {
+    // Extract group number from project ID if it's a full project ID
+    let groupNumber = 1; // Default
+    if (projectSerial.includes('DGP-')) {
+      const match = projectSerial.match(/DGP-(\d+)/);
+      if (match) {
+        groupNumber = match[1];
+      }
+    }
+    return this.generateKnowledgeBaseId(projectSerial, groupNumber, userInitials);
   }
 
   /**
@@ -101,6 +129,40 @@ class SystemIdGenerator {
   }
 
   /**
+   * Generate File ID (generic method that determines type)
+   */
+  generateFileId(chatId, chatType, userInitials) {
+    // Extract chat serial from chat ID
+    const chatSerialMatch = chatId.match(/cha-(\d+)/);
+    if (!chatSerialMatch) {
+      throw new Error('Invalid chat ID format');
+    }
+    
+    const chatSerial = chatSerialMatch[1];
+    
+    if (chatType === 'group') {
+      // Extract group number from chat ID
+      const groupMatch = chatId.match(/DGP-(\d+)/);
+      const groupNumber = groupMatch ? groupMatch[1] : 1;
+      return this.generateGroupChatFileId(chatSerial, groupNumber, userInitials);
+    } else if (chatType === 'project') {
+      // Extract project serial from chat ID
+      const projectMatch = chatId.match(/PRJ-(\d+)/);
+      if (!projectMatch) {
+        throw new Error('Project chat ID must contain project serial');
+      }
+      const projectSerial = projectMatch[1];
+      
+      // Extract group number from chat ID
+      const groupMatch = chatId.match(/DGP-(\d+)/);
+      const groupNumber = groupMatch ? groupMatch[1] : 1;
+      return this.generateProjectChatFileId(chatSerial, projectSerial, groupNumber, userInitials);
+    }
+    
+    throw new Error('Invalid chat type. Must be "group" or "project"');
+  }
+
+  /**
    * Generate Chat History ID: his-{6digits}/cha-{chatSerial}/DGP-{groupNum}/{user}
    * Example: his-XX1234/cha-766081/DGP-1/AY
    */
@@ -119,12 +181,60 @@ class SystemIdGenerator {
   }
 
   /**
+   * Generate History ID (generic method that determines type)
+   */
+  generateHistoryId(chatId, userInitials) {
+    // Extract chat serial from chat ID
+    const chatSerialMatch = chatId.match(/cha-(\d+)/);
+    if (!chatSerialMatch) {
+      throw new Error('Invalid chat ID format');
+    }
+    
+    const chatSerial = chatSerialMatch[1];
+    
+    // Check if it's a project chat
+    if (chatId.includes('PRJ-')) {
+      // Extract project serial from chat ID
+      const projectMatch = chatId.match(/PRJ-(\d+)/);
+      if (!projectMatch) {
+        throw new Error('Project chat ID must contain project serial');
+      }
+      const projectSerial = projectMatch[1];
+      
+      // Extract group number from chat ID
+      const groupMatch = chatId.match(/DGP-(\d+)/);
+      const groupNumber = groupMatch ? groupMatch[1] : 1;
+      return this.generateProjectChatHistoryId(chatSerial, projectSerial, groupNumber, userInitials);
+    } else {
+      // It's a group chat
+      const groupMatch = chatId.match(/DGP-(\d+)/);
+      const groupNumber = groupMatch ? groupMatch[1] : 1;
+      return this.generateChatHistoryId(chatSerial, groupNumber, userInitials);
+    }
+  }
+
+  /**
    * Generate Session ID: sess-{6digits}/{userInitials}
    * Example: sess-341234/AY
    */
   generateSessionId(userInitials) {
     const serial = this.getNextSerial('session');
     return `sess-${serial}/${userInitials}`;
+  }
+
+  /**
+   * Generate Project ID (alias for generateProjectId)
+   */
+  generateProjectIdFromGroupId(groupId, userInitials) {
+    // Extract group number from group ID
+    let groupNumber = 1; // Default
+    if (groupId.includes('DGP-')) {
+      const match = groupId.match(/DGP-(\d+)/);
+      if (match) {
+        groupNumber = match[1];
+      }
+    }
+    return this.generateProjectId(groupNumber, userInitials);
   }
 
   /**
